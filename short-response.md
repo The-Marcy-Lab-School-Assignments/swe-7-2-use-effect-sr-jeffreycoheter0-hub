@@ -16,6 +16,8 @@ useEffect(sideEffect, [currentUser]);
 
 **Your answer:**
 
+- Without a dependency array, `useEffect` runs every single render of the component; any update in the component causes it to render again. With an empty array, the effect runs once. `React` has no reason to re-run the effect because an empty array means "there is nothing in the array that could ever change." With `[currentUser]` as the dependency, the effect runs once after the first render and then again only when `currentUser` changes between renders. 
+
 ---
 
 ## Question 2 — Why Not `async` Directly?
@@ -34,6 +36,8 @@ useEffect(loadData, []);
 
 **Your answer:**
 
+- `useEffect` expects its callback to return either nothing or a function. An `async` function always returns a Promise, so React gets the wrong type back and complains. Declaring the async function inside the effect keeps the callback's return value valid.
+
 ---
 
 ## Question 3 — Refetch After Write
@@ -42,7 +46,7 @@ Describe the **refetch-after-write** pattern. Why do we re-fetch the full list f
 
 **Your answer:**
 
----
+- Refetching keeps the server as the single source; it owns IDs, timestamps, ordering, and cascading effects that the client can't reliably guess. The tradeoff is an extra round-trip, which you fix with optimistic updates only once latency actually matters.
 
 ## Question 4 — Same-Origin vs. Cross-Origin and the Vite Proxy
 
@@ -55,6 +59,12 @@ In development, the React app runs on `http://localhost:5173` and the Express se
 (c) Why don't we need the proxy in production?
 
 **Your answer:**
+
+- (a) The request goes to `http://localhost:5173`. A relative URL resolves against the page's origin, not wherever your API happens to live. So the request never reaches Express.
+
+- (b) The proxy tells the local dev server: when a request path matches, forward it to the backend. The browser still only ever talks to `localhost:5173`, so the request is same-origin and CORS never enters the picture.
+
+- (c) You don't need proxy in  production because there's no second origin. You build the React app to static files and Express serves them itself, so `/api/entries` is the same-origin. The proxy exists purely to paper over the fact that dev runs two servers on two ports.
 
 ---
 
@@ -92,5 +102,7 @@ const App = () => {
 ```
 
 **Your answer:**
+
+- The `useEffect` is missing its dependency array, so React runs it after every render. Adding `[query]` would limit it to query changes, since each render on click fetches at the moment. 
 
 ---
